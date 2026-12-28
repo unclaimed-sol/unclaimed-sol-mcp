@@ -44,7 +44,7 @@ Coverage as of July 2026:
 Solana wallets accumulate rent-locked SOL in dormant token accounts (including Token-2022), program buffer accounts, deactivated stakes, DeFi rewards. This MCP server lets AI agents and assistants:
 
 - **Scan** any wallet to check for reclaimable SOL in dormant token accounts and program buffers.
-- **Claim** (Vibe Claiming) — preview backend-selected token and buffer accounts, then sign and submit locally using a single-use execution token. Token cleanup lets users keep up to 0.002 SOL per closed account; buffers use a 5% fee.
+- **Claim** (Vibe Claiming) — preview backend-selected token and buffer accounts, then sign and submit locally using a single-use execution token. Token cleanup uses a 2% fee per closed account; buffers use a 5% fee.
 - **Claim rewards** — claim uncollected DeFi rewards (cashback, creator fees, etc.). Only Pump/PumpSwap reward execution is supported, at 3% capped at 1 SOL or 100 USDC.
 - **Claim stakes** — claim SOL from deactivated stake accounts. 3% fee.
 
@@ -53,7 +53,7 @@ Solana wallets accumulate rent-locked SOL in dormant token accounts (including T
 | Category | Fee |
 |---|---:|
 | Scanning | Free |
-| Token cleanup | User keeps up to 0.002 SOL per closed account |
+| Token cleanup | 2% per closed account, rounded down |
 | Program buffers | 5% |
 | Pump/PumpSwap accumulator rent close | 5% |
 | Pump/PumpSwap rewards | 3%, capped at 1 SOL / 100 USDC |
@@ -296,7 +296,7 @@ Program ID: `UNCaXzXkR3vp8mbCJyxWUvwuRk5uHgzrwe6jcWPfiUR` (from the pinned SDK).
 1. The MCP server calls the UnclaimedSOL backend to fetch reclaimable token and buffer accounts.
 2. Token instructions use `buildCloseEmptyTokenAccountsInstruction` from pinned [`@unclaimedsol/spl-burn-close-sdk` 1.4.0](https://www.npmjs.com/package/@unclaimedsol/spl-burn-close-sdk). Buffer instructions are built locally using their existing selector 1.
 3. Execution atomically consumes the token before network calls, revalidates targets and instructions, simulates token cleanup, and signs each transaction immediately before its first send. A rejected or unverified simulation is not submitted; there is no legacy retry.
-4. The current program source charges the greater of 2% of recovered token-account lamports or the amount above 0.002 SOL, plus 5% for buffers. Verify the deployed binary before changing fee policy. No funds pass through the MCP server.
+4. The current program charges 2% of recovered token-account lamports, rounded down per closed account, and 5% for buffers. Verify the deployed binary before changing fee policy. No funds pass through the MCP server.
 
 ### Rewards claims (`claim_rewards`)
 

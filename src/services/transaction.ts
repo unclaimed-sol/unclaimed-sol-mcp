@@ -41,7 +41,7 @@ export interface ClaimPlan {
   selectedBufferPubkeys: string[];
   totalTokenAccountCount: number;
   totalBufferAccountCount: number;
-  estimatedSol: number; // Net amount — token net-floor / buffer fee already included
+  estimatedSol: number; // Net amount — token fee / buffer fee already included
   transactionsNeeded: number;
   totalTransactionsNeeded: number;
   transactions: Transaction[];
@@ -53,9 +53,7 @@ export interface ClaimPlan {
 export function tokenNetLamports(lamports: number): bigint {
   if (!Number.isSafeInteger(lamports) || lamports < 0) throw new TransactionValidationError('Invalid account lamports');
   const gross = BigInt(lamports);
-  const percent = gross * 200n / 10_000n;
-  const excess = gross > 2_000_000n ? gross - 2_000_000n : 0n;
-  return gross - (percent > excess ? percent : excess);
+  return gross - gross * 200n / 10_000n;
 }
 export function bufferNetLamports(gross: bigint): bigint { return gross - gross * 500n / 10_000n; }
 

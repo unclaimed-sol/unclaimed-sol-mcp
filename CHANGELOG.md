@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Token cleanup estimates and text now use the flat 2% fee, rounded down per closed account. Instructions and signing are unchanged.
+
 ## 2.0.0 - 2026-10-30
 
 - Migration from 1.x: dust token accounts with a positive balance are now skipped as ineligible instead of being burned.

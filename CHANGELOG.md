@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.0.1 - 2026-12-29
 
 - Token cleanup estimates and text now use the flat 2% fee, rounded down per closed account. Instructions and signing are unchanged.
 

@@ -109,7 +109,7 @@ export function getClaimToolDefinition(keypairWallet?: string) {
       'Closes empty token accounts and program buffers to reclaim rent. ' +
       'This action is irreversible — closed accounts cannot be recovered. ' +
       'Signs and broadcasts locally via UnclaimedSOL on-chain program. ' +
-      'Token cleanup lets the user keep up to 0.002 SOL per closed account; buffers use a 5% fee. ' +
+      'Token cleanup uses a 2% fee per closed account; buffers use a 5% fee. ' +
       'For deactivated stakes use claim_stakes; for DeFi rewards use claim_rewards. ' +
       'Call with dry_run (default) first, then with execution_token to execute.',
     annotations: {
@@ -271,7 +271,7 @@ export async function handleClaim(
         `Dry run — no transactions sent.${checked.skipped > 0 ? ` Skipped ${checked.skipped} ineligible account(s).` : ''}\n\n` +
         `Estimated claim: ${formatSol(plan.estimatedSol)} from ` +
         `${plan.tokenAccountCount} token accounts and ${plan.bufferAccountCount} buffer accounts ` +
-        `(token fee is max(2% rounded down, gross above 0.002 SOL); buffers use a 5% fee; network fees excluded).\n` +
+        `(token fee is 2% per closed account, rounded down; buffers use a 5% fee; network fees excluded).\n` +
         `Transactions needed: ${plan.transactionsNeeded}` +
         (plan.cappedByMaxTx
           ? ` of ${plan.totalTransactionsNeeded} (limited by max_transactions: ${max_transactions}` +

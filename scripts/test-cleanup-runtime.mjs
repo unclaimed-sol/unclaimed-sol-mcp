@@ -15,8 +15,8 @@ import { inspectCleanupTargets } from '../dist/services/cleanup-validation.js';
 import { handleClaim } from '../dist/tools/claim.js';
 
 const rustRoot = resolve(process.argv[2] ?? '../unclaimed-sol-rust-program');
-const rustCommit = '1f2b10ae668c47de97627de69cdf656878ed9b0e';
-const artifactHash = '40c9eb68c0a6e835d8789e87da2aa5f67b9cb18498814078b75e2129b44054aa';
+const rustCommit = 'ca888d3ff9a81027d0b66cb43fb39ba4b1633436';
+const artifactHash = '8c4fb2ba7d5c4e3e75b9987912eaffd87363bb138a7cfb104bcba55bc3cc6580';
 const artifact = join(rustRoot, 'target/deploy/unclaimedsol.so');
 assert.equal(execFileSync('git', ['diff', rustCommit, 'HEAD', '--', 'src', 'Cargo.toml', 'Cargo.lock'], { cwd: rustRoot, encoding: 'utf8' }), '');
 assert.equal(execFileSync('git', ['status', '--porcelain', '--', 'src', 'Cargo.toml', 'Cargo.lock'], { cwd: rustRoot, encoding: 'utf8' }), '');
@@ -28,8 +28,9 @@ const temp = mkdtempSync(join(tmpdir(), 'mcp-close-empty-runtime-'));
 const rpcPort = 19899;
 const rpcUrl = `http://127.0.0.1:${rpcPort}`;
 const payer = Keypair.generate();
-const rent = 2_039_280;
-const fee = 40_785;
+// Above 2,040,816 lamports, so the flat 2% fee is distinguishable from the earlier rule.
+const rent = 3_000_000;
+const fee = 60_000;
 const walletBalance = 10_000_000;
 const feeBalance = 1_000_000;
 const args = ['--ledger', join(temp, 'ledger'), '--bind-address', '127.0.0.1',

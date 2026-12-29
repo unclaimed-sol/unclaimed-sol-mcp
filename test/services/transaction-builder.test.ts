@@ -319,8 +319,8 @@ describe('TransactionBuilder.buildClaimPlan', () => {
     ); // each 1 SOL
     // Only take 2 txs → 24 tokens covered (12 + 12)
     const plan = await builder.buildClaimPlan(tokens, [], wallet, 2);
-    // 24 tokens × 0.002 SOL net each = 0.048 SOL
-    expect(plan.estimatedSol).toBe(0.048);
+    // 24 tokens × 0.98 SOL net each after the 2% fee
+    expect(plan.estimatedSol).toBe(23.52);
     expect(plan.tokenAccountCount).toBe(24);
   });
 

@@ -44,7 +44,7 @@ Coverage as of July 2026:
 Solana wallets accumulate rent-locked SOL in dormant token accounts (including Token-2022), program buffer accounts, deactivated stakes, DeFi rewards. This MCP server lets AI agents and assistants:
 
 - **Scan** any wallet to check for reclaimable SOL in dormant token accounts and program buffers.
-- **Claim** (Vibe Claiming) — preview backend-selected token and buffer accounts, then sign and submit locally using a single-use execution token. Token cleanup lets users keep up to 0.002 SOL per closed account; buffers use a 5% fee.
+- **Claim** (Vibe Claiming) — preview backend-selected token and buffer accounts, then sign and submit locally using a single-use execution token. Token cleanup uses a 2% fee per closed account; buffers use a 5% fee.
 - **Claim rewards** — claim uncollected DeFi rewards (cashback, creator fees, etc.). Only Pump/PumpSwap reward execution is supported, at 3% capped at 1 SOL or 100 USDC.
 - **Claim stakes** — claim SOL from deactivated stake accounts. 3% fee.
 
@@ -53,7 +53,7 @@ Solana wallets accumulate rent-locked SOL in dormant token accounts (including T
 | Category | Fee |
 |---|---:|
 | Scanning | Free |
-| Token cleanup | User keeps up to 0.002 SOL per closed account |
+| Token cleanup | 2% per closed account, rounded down |
 | Program buffers | 5% |
 | Pump/PumpSwap accumulator rent close | 5% |
 | Pump/PumpSwap rewards | 3%, capped at 1 SOL / 100 USDC |
@@ -124,7 +124,7 @@ When `stake_accounts` is supplied for a dry run, the backend must build exactly 
 
 ### Release status
 
-Version **2.0.0** requires Node.js 20 or newer. The package commands below install the latest published release. To use a local checkout instead, run `npm ci`, `npm run build`, and point your MCP client at `node dist/index.js`.
+Version **2.0.1** requires Node.js 20 or newer. The package commands below install the latest published release. To use a local checkout instead, run `npm ci`, `npm run build`, and point your MCP client at `node dist/index.js`.
 
 ### Quick install (recommended)
 
@@ -296,7 +296,7 @@ Program ID: `UNCaXzXkR3vp8mbCJyxWUvwuRk5uHgzrwe6jcWPfiUR` (from the pinned SDK).
 1. The MCP server calls the UnclaimedSOL backend to fetch reclaimable token and buffer accounts.
 2. Token instructions use `buildCloseEmptyTokenAccountsInstruction` from pinned [`@unclaimedsol/spl-burn-close-sdk` 1.4.0](https://www.npmjs.com/package/@unclaimedsol/spl-burn-close-sdk). Buffer instructions are built locally using their existing selector 1.
 3. Execution atomically consumes the token before network calls, revalidates targets and instructions, simulates token cleanup, and signs each transaction immediately before its first send. A rejected or unverified simulation is not submitted; there is no legacy retry.
-4. The current program source charges the greater of 2% of recovered token-account lamports or the amount above 0.002 SOL, plus 5% for buffers. Verify the deployed binary before changing fee policy. No funds pass through the MCP server.
+4. The current program charges 2% of recovered token-account lamports, rounded down per closed account, and 5% for buffers. Verify the deployed binary before changing fee policy. No funds pass through the MCP server.
 
 ### Rewards claims (`claim_rewards`)
 
@@ -320,7 +320,7 @@ The pre-sign validator (`validateTransactionPrograms`) provides different levels
 
 RPC reads and simulations are snapshots. Selector 2 prevents burning newly deposited tokens and closing funded WSOL, but does not guarantee exact proceeds, account counts or buffer-content approvals. Reward balances may change before execution; a fee bounded by the last observed reward is not a guarantee of realized proceeds. See [SECURITY.md](SECURITY.md) for the trust assumptions.
 
-The configured cluster must have selector 2 deployed. Mainnet program bytes were verified on 2026-10-30 against Rust commit `1f2b10a` and SBF SHA-256 `40c9eb68c0a6e835d8789e87da2aa5f67b9cb18498814078b75e2129b44054aa`. The [deployment verification record and remaining release check](https://github.com/unclaimed-sol/unclaimed-sol-mcp/blob/c3d9a9adad21ee44accaf45e38eba5c987e8b0d5/docs/verification/2026-10-30-upstream.md) preserve the evidence. This is a dated deployment check, not runtime attestation of future upgrades.
+The configured cluster must run the program version with selector 2 and the flat 2% fee; an earlier version charges more than this server estimates on accounts above 2,040,816 lamports. Mainnet program bytes were verified on 2026-12-29 against the flat 2% build from Rust commit `ca888d3`, SBF SHA-256 `8c4fb2ba7d5c4e3e75b9987912eaffd87363bb138a7cfb104bcba55bc3cc6580`. The [2026-10-30 record](https://github.com/unclaimed-sol/unclaimed-sol-mcp/blob/c3d9a9adad21ee44accaf45e38eba5c987e8b0d5/docs/verification/2026-10-30-upstream.md) covers the earlier version. This is a dated deployment check, not runtime attestation of future upgrades.
 
 ## Local cleanup integration test
 

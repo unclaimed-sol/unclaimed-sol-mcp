@@ -16,7 +16,7 @@ import { handleClaim } from '../dist/tools/claim.js';
 
 const rustRoot = resolve(process.argv[2] ?? '../unclaimed-sol-rust-program');
 const rustCommit = 'ca888d3ff9a81027d0b66cb43fb39ba4b1633436';
-const artifactHash = '84be594464340082288f336db7ccd4b355f092921e5395e50c69ea64d6fc2bca';
+const artifactHash = '8c4fb2ba7d5c4e3e75b9987912eaffd87363bb138a7cfb104bcba55bc3cc6580';
 const artifact = join(rustRoot, 'target/deploy/unclaimedsol.so');
 assert.equal(execFileSync('git', ['diff', rustCommit, 'HEAD', '--', 'src', 'Cargo.toml', 'Cargo.lock'], { cwd: rustRoot, encoding: 'utf8' }), '');
 assert.equal(execFileSync('git', ['status', '--porcelain', '--', 'src', 'Cargo.toml', 'Cargo.lock'], { cwd: rustRoot, encoding: 'utf8' }), '');
